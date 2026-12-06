@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeHub - Studio & Streaming Personal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Family -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showHomePage()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+                </div>
+                <span class="text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-brand-500">
+                    Anime Hentai
+                </span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Cari koleksi anime kamu..." 
+                    class="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition duration-200"
+                    oninput="handleSearch()"
+                >
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="showHomePage()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-house sm:mr-1.5"></i> <span class="hidden sm:inline">Katalog</span>
+                </button>
+        </div>
+    </header>
+
+    <!-- VIEW 1: HOME CATALOG PAGE -->
+    <div id="homePage" class="flex-1 flex flex-col">
+        <!-- Banner Intro -->
+        <section class="bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-800/60 py-6 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Studio & Koleksi Anime Pribadi</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1">Upload video anime kamu atau masukkan link URL untuk ditonton kapan saja.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Catalog -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Filter Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 id="sectionHeading" class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-film text-brand-500"></i> Daftar Koleksi (<span id="animeCount">0</span>)
+                </h2>
+
+                <!-- Genre Filter -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none" id="genreButtons">
+                    <!-- Dynamic Genre Filters -->
+                </div>
+            </div>
+
+            <!-- Anime Cards Grid (Landscape Optimized) -->
+            <div id="animeGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                <!-- Dynamic Content Cards -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+                <div class="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 mb-4">
+                    <i class="fa-solid fa-video-slash text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-200">Belum Ada Anime</h3>
+                <p class="text-slate-400 text-sm mt-1 max-w-md">Klik tombol "Tambah Anime" di kanan atas untuk mengunggah video anime dan thumbnail kamu sendiri.</p>
+                <button onclick="openAddModal()" class="mt-4 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold rounded-xl transition">
+                    + Tambah Anime Sekarang
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- VIEW 2: WATCH PLAYER PAGE -->
+    <div id="watchPage" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <button onclick="showHomePage()" class="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-slate-100 mb-4 transition">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Katalog
+        </button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left 2 Cols: Main Player & Details -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Custom HTML5 / Embedded Player Container -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="relative aspect-video bg-black flex items-center justify-center">
+                        <!-- Direct Video HTML5 Tag -->
+                        <video id="html5Player" class="w-full h-full hidden" controls autoplay></video>
+                        <!-- Embed/Iframe Player (YouTube / External Link) -->
+                        <iframe id="embedPlayer" class="w-full h-full hidden" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+
+                    <div class="p-4 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md bg-brand-500/20 text-brand-400 border border-brand-500/30 font-semibold" id="playerSourceType">HTML5 Video</span>
+                            <span class="text-slate-400" id="playerDurationInfo">Status: Ready</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openEditModal(currentAnime.id)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition font-medium flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square text-brand-500"></i> Edit Anime/Video
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anime Description Details -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                            <span id="watchGenre" class="text-xs font-semibold text-brand-500 uppercase tracking-wider">Action</span>
+                            <h1 id="watchTitle" class="text-2xl font-bold text-slate-100 mt-1">Judul Anime</h1>
+                        </div>
+
+                    <p id="watchSynopsis" class="text-slate-300 text-sm leading-relaxed whitespace-pre-line">
+                        Deskripsi atau sinopsis anime...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right 1 Col: Quick Recommendations -->
+            <div class="space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <h3 class="font-bold text-slate-100 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-brand-500"></i> Koleksi Lainnya
+                    </h3>
+                    <div id="sideList" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                        <!-- Dynamic list -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 border border-slate-800 text-slate-100 px-4 py-3 rounded-xl shadow-2xl transition duration-300 transform translate-y-20 opacity-0 flex items-center gap-3">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastMsg" class="text-xs font-medium">Pesan notifikasi</span>
+    </div>
+
+    <!-- JavaScript Application Code -->
+    <script>
+        // Initial Demo Seed Data
+        const initialAnimeData = [
+            {
+                id: 1718000000001,
+                title: "Demon Slayer: Entertainment District",
+                genre: "Action",
+                rating: "8.9",
+                cover: "https://files.catbox.moe/9pcfpe.png",
+                synopsis: "Tanjiro dan rekan-rekannya mendampingi Hashira Suara, Tengen Uzui, dalam misi menyelidiki distrik hiburan Yoshiwara yang dicurigai menjadi sarang iblis.",
+                videoType: "url",
+                videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+            },
+            {
+                id: 1718000000002,
+                title: "Frieren: Beyond Journey's End",
+                genre: "Fantasy",
+                rating: "9.1",
+                cover: "https://files.catbox.moe/nfiub6.png",
+                synopsis: "Penyihir elf Frieren memulai perjalanan baru untuk memahami arti hubungan antarmanusia setelah kelompok pahlawannya berhasil mengalahkan Raja Iblis.",
+                videoType: "url",
+                videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+            },
+            {
+                id: 1718000000003,
+                title: "Cyberpunk Horizon",
+                genre: "Action",
+                rating: "8.6",
+                cover: "https://files.catbox.moe/je0gxg.png",
+                synopsis: "Kisah fantasi teknologi di mana sekelompok anak muda menjelajahi dunia bawah tanah futuristik dengan kekuatan fisik super.",
+                videoType: "url",
+                videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+            },
+            {
+                id: 1718000000004,
+                title: "Anime Adventure",
+                genre: "Fantasy",
+                rating: "8.6",
+                cover: "https://files.catbox.moe/fj6gen.png",
+                synopsis: "Kisah fantasi teknologi di mana sekelompok anak muda menjelajahi dunia bawah tanah futuristik dengan kekuatan fisik super.",
+                videoType: "url",
+                videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+            },
+            {
+                id: 1718000000005,
+                title: "Sci-Fi Chronicles",
+                genre: "Sci-Fi",
+                rating: "8.6",
+                cover: "https://files.catbox.moe/prr4t7.png",
+                synopsis: "Kisah fantasi teknologi di mana sekelompok anak muda menjelajahi dunia bawah tanah futuristik dengan kekuatan fisik super.",
+                videoType: "url",
+                videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+            }
+        ];
+
+        // State Variables
+        let animeList = [];
+        let currentAnime = null;
+        let selectedGenre = "All";
+        let searchQuery = "";
+        let currentThumbMode = 'file';
+        let currentVideoMode = 'file';
+
+        const genres = ["All", "Action", "Fantasy", "Romance", "Sci-Fi", "Slice of Life", "Adventure"];
+
+        // Init Load
+        window.onload = function() {
+            loadFromStorage();
+            renderGenreFilters();
+            renderAnimeGrid();
+        };
+
+        // Storage Operations
+        function loadFromStorage() {
+            const saved = localStorage.getItem('animeHub_data');
+            if (saved) {
+                try {
+                    animeList = JSON.parse(saved);
+                } catch(e) {
+                    animeList = [...initialAnimeData];
+                }
+            } else {
+                animeList = [...initialAnimeData];
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('animeHub_data', JSON.stringify(animeList));
+            } catch (e) {
+                showToast("Penyimpanan lokal penuh. Gunakan URL video/thumbnail jika file terlalu besar.", "error");
+            }
+        }
+
+        function resetToDefaultData() {
+            if (confirm("Apakah kamu yakin ingin mengembalikan data ke sampel awal?")) {
+                animeList = [...initialAnimeData];
+                saveToStorage();
+                renderAnimeGrid();
+                showToast("Data telah di-reset ke sampel demo.");
+            }
+        }
+
+        // Render UI Elements
+        function renderGenreFilters() {
+            const container = document.getElementById('genreButtons');
+            container.innerHTML = genres.map(g => `
+                <button 
+                    onclick="filterGenre('${g}')"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+                        selectedGenre === g 
+                        ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30' 
+                        : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                    }"
+                >
+                    ${g === 'All' ? 'Semua' : g}
+                </button>
+            `).join('');
+        }
+
+        function renderAnimeGrid() {
+            const grid = document.getElementById('animeGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countEl = document.getElementById('animeCount');
+
+            const filtered = animeList.filter(item => {
+                const matchGenre = selectedGenre === "All" || item.genre === selectedGenre;
+                const matchSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchGenre && matchSearch;
+            });
+
+            countEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(anime => `
+                <div class="group relative bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden hover:border-slate-700 transition duration-300 flex flex-col justify-between hover:shadow-xl hover:shadow-brand-500/5">
+                    <!-- Thumbnail Container (Changed to Landscape Aspect Ratio) -->
+                    <div class="relative aspect-video overflow-hidden bg-slate-800 cursor-pointer" onclick="openWatchPage(${anime.id})">
+                        <img 
+                            src="${anime.cover}" 
+                            alt="${anime.title}" 
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            onerror="this.src='https://placehold.co/600x338/1e293b/94a3b8?text=No+Thumbnail'"
+                        >
+                        
+                        <!-- Top Badges -->
+                        <div class="absolute top-2.5 left-2.5 right-2.5 flex justify-between items-center pointer-events-none">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-md text-[10px] font-semibold text-slate-200 border border-slate-700/50">
+                                ${anime.videoType === 'file' ? 'Local File' : 'URL Link'}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 backdrop-blur-md text-[10px] font-bold text-amber-400 border border-amber-500/30 flex items-center gap-1">
+                                <i class="fa-solid fa-star text-[9px]"></i> ${anime.rating}
+                            </span>
+                        </div>
+
+                        <!-- Hover Play Overlay -->
+                        <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 backdrop-blur-[2px] transition duration-300 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/50 transform scale-75 group-hover:scale-100 transition duration-300">
+                                <i class="fa-solid fa-play ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Footer -->
+                    <div class="p-3.5 flex flex-col flex-1 justify-between space-y-3">
+                        <div>
+                            <span class="text-[10px] font-semibold tracking-wider text-brand-500 uppercase">${anime.genre}</span>
+                            <h3 onclick="openWatchPage(${anime.id})" class="font-semibold text-sm text-slate-100 line-clamp-1 mt-0.5 group-hover:text-brand-500 cursor-pointer transition">
+                                ${anime.title}
+                            </h3>
+                        </div>
+
+                        <div class="flex items-center gap-2 pt-1 border-t border-slate-800/80">
+                            <button onclick="openWatchPage(${anime.id})" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-200 hover:text-white text-xs font-medium transition text-center">
+                                <i class="fa-solid fa-play text-[10px] mr-1"></i> Tonton
+                            </button>
+                            <button onclick="openEditModal(${anime.id})" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filtering & Searching
+        function filterGenre(g) {
+            selectedGenre = g;
+            renderGenreFilters();
+            renderAnimeGrid();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderAnimeGrid();
+        }
+
+        // View Navigation
+        function showHomePage() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('watchPage').classList.add('hidden');
+            
+            // Stop Player Video
+            const videoEl = document.getElementById('html5Player');
+            const iframeEl = document.getElementById('embedPlayer');
+            videoEl.pause();
+            videoEl.src = "";
+            iframeEl.src = "";
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderAnimeGrid();
+        }
+
+        function openWatchPage(id) {
+            const anime = animeList.find(a => a.id === id);
+            if (!anime) return;
+
+            currentAnime = anime;
+
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('watchPage').classList.remove('hidden');
+
+            document.getElementById('watchTitle').textContent = anime.title;
+            document.getElementById('watchGenre').textContent = anime.genre;
+            document.getElementById('watchSynopsis').textContent = anime.synopsis || "Tidak ada deskripsi tersedia.";
+
+            const videoEl = document.getElementById('html5Player');
+            const iframeEl = document.getElementById('embedPlayer');
+            const sourceTypeLabel = document.getElementById('playerSourceType');
+
+            // Setup Video Stream Player
+            if (anime.videoType === 'file' || (anime.videoUrl && (anime.videoUrl.startsWith('data:video') || anime.videoUrl.endsWith('.mp4') || anime.videoUrl.endsWith('.webm')))) {
+                iframeEl.classList.add('hidden');
+                iframeEl.src = "";
+                
+                videoEl.classList.remove('hidden');
+                videoEl.src = anime.videoUrl;
+                videoEl.play().catch(() => {});
+                sourceTypeLabel.textContent = "HTML5 Local Player";
+            } else {
+                videoEl.classList.add('hidden');
+                videoEl.pause();
+                videoEl.src = "";
+
+                iframeEl.classList.remove('hidden');
+                let embedSrc = anime.videoUrl;
+                if (embedSrc.includes('youtube.com/watch?v=')) {
+                    const vId = embedSrc.split('v=')[1]?.split('&')[0];
+                    embedSrc = `https://www.youtube.com/embed/${vId}?autoplay=1`;
+                }
+                iframeEl.src = embedSrc;
+                sourceTypeLabel.textContent = "External Stream Embed";
+            }
+
+            renderSideRecommendations(anime.id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderSideRecommendations(currentId) {
+            const container = document.getElementById('sideList');
+            const recs = animeList.filter(a => a.id !== currentId);
+
+            if (recs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500">Tidak ada anime lain di koleksi.</p>`;
+                return;
+            }
+
+            container.innerHTML = recs.map(r => `
+                <div onclick="openWatchPage(${r.id})" class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800/60 cursor-pointer transition group">
+                    <img src="${r.cover}" class="w-20 aspect-video object-cover rounded-lg shrink-0 bg-slate-800" alt="${r.title}">
+                    <div class="overflow-hidden">
+                        <h4 class="text-xs font-semibold text-slate-200 group-hover:text-brand-500 truncate transition">${r.title}</h4>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">${r.genre} • ${r.rating} ★</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal Input & Form Handler
+        function setThumbMode(mode) {
+            currentThumbMode = mode;
+            const btnFile = document.getElementById('thumbModeFile');
+            const btnUrl = document.getElementById('thumbModeUrl');
+            const boxFile = document.getElementById('thumbFileInputBox');
+            const boxUrl = document.getElementById('thumbUrlInputBox');
+
+            if (mode === 'file') {
+                btnFile.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white";
+                btnUrl.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300";
+                boxFile.classList.remove('hidden');
+                boxUrl.classList.add('hidden');
+            } else {
+                btnUrl.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white";
+                btnFile.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300";
+                boxUrl.classList.remove('hidden');
+                boxFile.classList.add('hidden');
+            }
+        }
+
+        function setVideoMode(mode) {
+            currentVideoMode = mode;
+            const btnFile = document.getElementById('videoModeFile');
+            const btnUrl = document.getElementById('videoModeUrl');
+            const boxFile = document.getElementById('videoFileInputBox');
+            const boxUrl = document.getElementById('videoUrlInputBox');
+
+            if (mode === 'file') {
+                btnFile.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white";
+                btnUrl.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300";
+                boxFile.classList.remove('hidden');
+                boxUrl.classList.add('hidden');
+            } else {
+                btnUrl.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white";
+                btnFile.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300";
+                boxUrl.classList.remove('hidden');
+                boxFile.classList.add('hidden');
+            }
+        }
+
+        function openAddModal() {
+            document.getElementById('editId').value = "";
+            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-plus-circle text-brand-500"></i> Tambah Anime Baru`;
+            document.getElementById('animeForm').reset();
+            setThumbMode('file');
+            setVideoMode('file');
+            document.getElementById('animeModal').classList.remove('hidden');
+            document.getElementById('animeModal').classList.add('flex');
+        }
+
+        function openEditModal(id) {
+            const anime = animeList.find(a => a.id === id);
+            if (!anime) return;
+
+            document.getElementById('editId').value = anime.id;
+            document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-brand-500"></i> Edit Anime & Video`;
+            
+            document.getElementById('formTitle').value = anime.title;
+            document.getElementById('formGenre').value = anime.genre;
+            document.getElementById('formRating').value = anime.rating;
+            document.getElementById('formSynopsis').value = anime.synopsis || "";
+
+            setThumbMode('url');
+            document.getElementById('formThumbUrl').value = anime.cover;
+
+            setVideoMode(anime.videoType || 'url');
+            if (anime.videoType === 'url') {
+                document.getElementById('formVideoUrl').value = anime.videoUrl;
+            }
+
+            document.getElementById('animeModal').classList.remove('hidden');
+            document.getElementById('animeModal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('animeModal').classList.add('hidden');
+            document.getElementById('animeModal').classList.remove('flex');
+        }
+
+        // Processing Form Submissions (File Readers)
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('editId').value;
+            const title = document.getElementById('formTitle').value.trim();
+            const genre = document.getElementById('formGenre').value;
+            const rating = document.getElementById('formRating').value;
+            const synopsis = document.getElementById('formSynopsis').value.trim();
+
+            // 1. Process Thumbnail Image
+            let coverUrl = "";
+            if (currentThumbMode === 'file') {
+                const thumbFileInput = document.getElementById('formThumbFile');
+                if (thumbFileInput.files && thumbFileInput.files[0]) {
+                    coverUrl = await readFileAsBase64(thumbFileInput.files[0]);
+                } else if (editId) {
+                    const existing = animeList.find(a => a.id == editId);
+                    coverUrl = existing ? existing.cover : "";
+                }
+            } else {
+                coverUrl = document.getElementById('formThumbUrl').value.trim();
+            }
+
+            if (!coverUrl) {
+                coverUrl = "https://placehold.co/600x338/1e293b/94a3b8?text=Anime+Poster";
+            }
+
+            // 2. Process Video File/URL
+            let videoUrl = "";
+            let videoType = currentVideoMode;
+
+            if (currentVideoMode === 'file') {
+                const videoFileInput = document.getElementById('formVideoFile');
+                if (videoFileInput.files && videoFileInput.files[0]) {
+                    videoUrl = await readFileAsBase64(videoFileInput.files[0]);
+                } else if (editId) {
+                    const existing = animeList.find(a => a.id == editId);
+                    videoUrl = existing ? existing.videoUrl : "";
+                }
+            } else {
+                videoUrl = document.getElementById('formVideoUrl').value.trim();
+            }
+
+            if (!videoUrl) {
+                videoUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ"; // Fallback URL
+            }
+
+            // Update or Insert Data
+            if (editId) {
+                const index = animeList.findIndex(a => a.id == editId);
+                if (index !== -1) {
+                    animeList[index] = {
+                        ...animeList[index],
+                        title,
+                        genre,
+                        rating,
+                        synopsis,
+                        cover: coverUrl,
+                        videoUrl,
+                        videoType
+                    };
+                    showToast("Data anime berhasil diperbarui!");
+                    if (currentAnime && currentAnime.id == editId) {
+                        openWatchPage(animeList[index].id);
+                    }
+                }
+            } else {
+                const newAnime = {
+                    id: Date.now(),
+                    title,
+                    genre,
+                    rating,
+                    synopsis,
+                    cover: coverUrl,
+                    videoUrl,
+                    videoType
+                };
+                animeList.unshift(newAnime);
+                showToast("Anime baru berhasil ditambahkan ke katalog!");
+            }
+
+            saveToStorage();
+            closeModal();
+            renderAnimeGrid();
+        }
+
+        // FileReader Helper for local files
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Delete Anime Entry
+        function deleteAnime(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus anime ini dari koleksi?")) {
+                animeList = animeList.filter(a => a.id !== id);
+                saveToStorage();
+                showToast("Anime berhasil dihapus.", "error");
+                showHomePage();
+            }
+        }
+
+        // Notification Toast
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = msg;
+            if (type === "error") {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-red-400 text-lg";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
